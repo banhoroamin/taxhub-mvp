@@ -1,0 +1,30 @@
+{
+  "name": "taxhub-mvp",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "ingest": "esbuild scripts/ingest.ts --bundle --platform=node --format=esm --outfile=.ingest.mjs --log-level=error && node .ingest.mjs && rm -f .ingest.mjs",
+    "test:retrieval": "esbuild scripts/test-retrieval.ts --bundle --platform=node --format=esm --outfile=.t.mjs --log-level=error && node .t.mjs && rm -f .t.mjs",
+    "prebuild": "npm run ingest"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.68.0",
+    "next": "^15.5.22",
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.2",
+    "esbuild": "^0.25.0"
+  }
+}

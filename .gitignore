@@ -1,0 +1,14 @@
+node_modules
+.next
+out
+.env
+.env.local
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
+.vercel
+
+.ingest.mjs
+.t.mjs
+
+.claude

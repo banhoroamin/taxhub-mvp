@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background: #fbfaf8;
+  color: #12161f;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Visible focus for keyboard users — WCAG 2.4.7. */
+*:focus-visible {
+  outline: 2px solid #1b4d3e;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@keyframes auf {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.anim-auf { animation: auf 0.28s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-auf { animation: none; }
+}

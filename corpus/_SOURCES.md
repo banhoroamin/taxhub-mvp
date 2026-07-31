@@ -1,0 +1,76 @@
+# Source shopping list
+
+Where to get real material, in priority order. Everything listed here is **amtliches Werk** under
+§ 5 UrhG unless marked otherwise — free to reproduce verbatim.
+
+*(The leading underscore parks this file so `npm run ingest` skips it.)*
+
+---
+
+## 1. Highest demo value: E-Rechnung
+
+Mandatory B2B e-invoicing receipt obligation in Germany since **01.01.2025**. This is the single
+topic German Mandanten are phoning their Steuerberater about right now. Nothing else on this list
+will feel as current to a reviewer who knows the market.
+
+| What | Where |
+|---|---|
+| § 14 UStG — Ausstellung von Rechnungen | https://dejure.org/gesetze/UStG/14.html |
+| § 14a UStG — zusätzliche Pflichten | https://dejure.org/gesetze/UStG/14a.html |
+| BMF-Schreiben zur E-Rechnung (15.10.2024) | bundesfinanzministerium.de → Service → Publikationen → BMF-Schreiben |
+
+## 2. Statutes worth adding next
+
+Download from `dejure.org/gesetze/<GESETZ>/<paragraf>.html` — that's what I used, it serves the
+verbatim text plus the amending-act history for the `stand` field.
+
+| Paragraph | Why |
+|---|---|
+| § 13b UStG | Reverse Charge — constant source of client confusion |
+| § 19a UStG | New Meldeverfahren for the EU-wide Kleinunternehmer scheme |
+| § 152 AO | Verspätungszuschlag — pairs with § 149 for the deadline-panic scenario |
+| § 233a AO | Zinsen — "what does it cost me to be late" |
+| § 6 Abs. 2 EStG | GWG threshold — extremely high question frequency |
+| § 7g EStG | Investitionsabzugsbetrag — the classic year-end call |
+| § 4 Abs. 5 EStG | Non-deductible expenses: Bewirtung, Geschenke |
+| § 3, § 4, § 57 StBerG | Who may advise, and the Berufspflichten — grounds the refusal path in law |
+
+**Bulk option:** gesetze-im-internet.de publishes each law as XML at
+`https://www.gesetze-im-internet.de/<kürzel>/xml.zip` (e.g. `ustg_1980`, `estg`, `ao_1977`, `hgb`).
+One download gives you the whole statute; split it per paragraph on ingest. Note the site blocked my
+fetch tool, so this one is yours to grab.
+
+## 3. Administrative guidance (`tier: verwaltungsanweisung`)
+
+Currently **empty** — the corpus has no document of this class yet, and adding one is the cheapest
+way to make the tier badges in the UI meaningful. All from bundesfinanzministerium.de:
+
+- **GoBD** (BMF-Schreiben 28.11.2019) — Buchführung and Verfahrensdokumentation. Highest value.
+- **AEAO** — Anwendungserlass zur Abgabenordnung
+- **UStAE** — Umsatzsteuer-Anwendungserlass (very large; take only the relevant Abschnitte)
+- **EStH / EStR** — amtliche Handbücher
+
+## 4. Professional-body material
+
+- Bundessteuerberaterkammer — https://www.bstbk.de/de/infothek (Berufsstatistik, Leitfaden
+  Honorarmanagement, Merkblätter)
+- Your regional Steuerberaterkammer's Mandanten-FAQ
+- StBVV — the fee ordinance itself
+
+## 5. What NOT to ingest
+
+**DATEV help articles, Haufe, Beck, NWB, Stollfuß, textbook material.** Copyrighted. Do not put them
+in a public repository. If a firm wants its licensed content searchable, that is a private per-tenant
+corpus — a product decision, not a demo one. Worth saying out loud in the memo: it's exactly the kind
+of thing a VC checks whether you've thought about.
+
+---
+
+## Fastest path
+
+Grab **§ 14 UStG** and the **GoBD BMF-Schreiben**. Two documents, and they cover the most topical
+question in the market plus the empty `verwaltungsanweisung` tier. For each:
+
+1. Save the text as `corpus/<ID>.md` (or `.pdf` + a `.meta` sibling)
+2. Fill in the front-matter — spend your time on `aliase`
+3. `npm run ingest && npm run test:retrieval`

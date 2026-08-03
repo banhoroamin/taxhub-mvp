@@ -1,6 +1,6 @@
 # TaxHub — grounded intake assistant for German tax firms
 
-**Live:** _(add Vercel URL)_
+**Live:** [_(add Vercel URL)_](https://taxhub-mvp-sigma.vercel.app)
 
 An AI front desk for Steuerkanzleien. It captures an inbound Mandantenanfrage, classifies and
 prioritises it, answers **only** from a corpus of real German statute and the firm's own internal

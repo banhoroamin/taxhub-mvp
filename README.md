@@ -121,6 +121,36 @@ persistence. All are week-two work; none change whether the core idea is believa
 worth building properly in a first pass is the part that decides whether anyone can trust the output —
 so retrieval, citation validation and refusal got the time instead.
 
+## Known limitation: stage-1 recall
+
+BM25 matches **strings, not meaning**. Ask *"Wie lange muss ich meine Belege aufbewahren?"* and § 257
+HGB scores 7.77 — a clean win. Ask the same thing as *"Wie lange muss ich meine Papiere behalten?"*
+and it scores **zero**, because `papier` and `behalt` share no stem with anything in the statute. The
+right paragraph is sitting there and stage 1 cannot see it.
+
+Stage 2 is Claude, which understands meaning perfectly well — but **it never sees what stage 1
+discarded**. So the ceiling on the whole system is stage-1 recall, and recall failure is *invisible*:
+you get a confident answer from the second-best source, or a refusal, and nothing tells you the
+correct chunk existed and was dropped.
+
+The `aliase` field patches this by hand today. That works at 7 documents and does not scale.
+
+### The optimisation path, in the order I would actually do it
+
+| | Change | Latency | Cost | When |
+|---|---|---|---|---|
+| 1 | **Measure recall.** ~50 labelled questions, recall@5 | — | — | before any of the below |
+| 2 | **LLM-written aliases at ingest.** Ask Claude for 20 client phrasings per document | none | ~$0.01/doc, once | now |
+| 3 | **Embeddings.** Semantic match; no vector DB needed below ~100k chunks | +100 ms | <$0.01 to index 100 docs | past ~50 docs |
+| 4 | **Hybrid + rank fusion.** BM25 catches § references embeddings miss; embeddings catch paraphrase BM25 misses | +2–4 s | +$0.01/query | only if 1 shows failures 2–3 didn't fix |
+
+Item 1 comes first on purpose. Optimising retrieval without a recall number is tuning blind, and
+skipping that measurement is the most common mistake in production RAG.
+
+Deliberately **not** done here: item 4 adds 2–4 seconds, which is real when a Steuerberater has a
+client waiting on the phone. And at 7 chunks with a 12-candidate window, the model already receives
+the entire corpus on every request — retrieval only starts mattering past ~40 documents.
+
 ## Retrieval test
 
 ```bash

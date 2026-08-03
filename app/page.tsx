@@ -1,7 +1,42 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { AskResponse, DraftResponse, Zitat } from "@/lib/types";
+
+// Mirrors the real pipeline stages (see CLAUDE.md) rather than a generic
+// spinner, so a 45s+ wait reads as progress instead of a stall.
+const ASK_PHASEN = [
+  "Wissensbasis wird durchsucht …",
+  "Passende Quellen werden bewertet …",
+  "Antwort wird formuliert und mit Belegen abgeglichen …",
+];
+const DRAFT_PHASEN = [
+  "Fallspezifische Anforderungen werden geprüft …",
+  "E-Mail-Entwurf wird verfasst …",
+  "Checkliste wird zusammengestellt …",
+];
+
+function Ladephase({ phasen }: { phasen: string[] }) {
+  const [index, setIndex] = useState(0);
+  useEffect(() => {
+    setIndex(0);
+    const uhr = setInterval(() => setIndex((i) => (i + 1) % phasen.length), 1800);
+    return () => clearInterval(uhr);
+  }, [phasen]);
+
+  return (
+    <div className="anim-auf flex items-center gap-3 rounded-xl border border-paper-line bg-paper-card p-4 shadow-sm">
+      <span className="lade-punkte flex gap-1" aria-hidden>
+        <span></span>
+        <span></span>
+        <span></span>
+      </span>
+      <p key={index} className="anim-auf text-sm text-ink-soft">
+        {phasen[index]}
+      </p>
+    </div>
+  );
+}
 
 const BEISPIELE = [
   {
@@ -155,9 +190,10 @@ export default function Seite() {
           <button
             onClick={() => senden(frage)}
             disabled={laedt || frage.trim().length < 5}
-            className="min-h-[44px] rounded-lg bg-akzent px-5 text-sm font-medium text-white transition disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex min-h-[44px] items-center gap-2 rounded-lg bg-akzent px-5 text-sm font-medium text-white transition disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {laedt ? "Wissensbasis wird durchsucht …" : "Anfrage prüfen"}
+            {laedt && <span className="lade-ring" aria-hidden />}
+            {laedt ? "Wird bearbeitet …" : "Anfrage prüfen"}
           </button>
           <span className="text-xs text-ink-faint">⌘/Strg + Enter</span>
         </div>
@@ -185,6 +221,8 @@ export default function Seite() {
       </section>
 
       <div aria-live="polite" className="mt-6">
+        {laedt && !ergebnis && <Ladephase phasen={ASK_PHASEN} />}
+
         {fehler && (
           <div className="anim-auf rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
             {fehler}
@@ -257,13 +295,25 @@ export default function Seite() {
                     <button
                       onClick={() => entwerfen(ergebnis)}
                       disabled={entwurfLaedt}
-                      className="min-h-[44px] rounded-lg border border-akzent px-4 text-sm font-medium text-akzent transition hover:bg-akzent-soft disabled:opacity-40"
+                      className="flex min-h-[44px] items-center gap-2 rounded-lg border border-akzent px-4 text-sm font-medium text-akzent transition hover:bg-akzent-soft disabled:opacity-40"
                     >
+                      {entwurfLaedt && (
+                        <span
+                          className="lade-ring"
+                          style={{ borderColor: "rgba(27,77,62,0.25)", borderTopColor: "#1b4d3e" }}
+                          aria-hidden
+                        />
+                      )}
                       {entwurfLaedt ? "Entwurf wird erstellt …" : "Mandanten-E-Mail und Checkliste entwerfen"}
                     </button>
                     <p className="mt-2 text-xs text-ink-faint">
                       Erstellt einen Entwurf zur Prüfung durch den Berufsträger. Es wird nichts versendet.
                     </p>
+                    {entwurfLaedt && (
+                      <div className="mt-3">
+                        <Ladephase phasen={DRAFT_PHASEN} />
+                      </div>
+                    )}
                   </div>
                 )}
               </section>

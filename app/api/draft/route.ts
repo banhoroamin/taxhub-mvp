@@ -89,7 +89,7 @@ export async function POST(req: Request) {
   try {
     antwort = await client.messages.create({
       model: MODELL,
-      max_tokens: 1600,
+      max_tokens: 4096,
       system: systemPrompt(quellenText),
       messages: [{ role: "user", content: `Erfasste Anfrage:\n\n"""${frage}"""` }],
     });

@@ -6,6 +6,24 @@ An AI front desk for Steuerkanzleien. It captures an inbound Mandantenanfrage, c
 prioritises it, answers **only** from a corpus of real German statute and the firm's own internal
 rules — with resolvable citations — and **refuses and escalates** when the question is not covered.
 
+**This is an internal tool for Kanzlei staff, not a client-facing chatbot.** A firm employee enters
+what a Mandant said; the output is a *draft* that a Berufsträger reviews before anything reaches the
+Mandant. That distinction is legally load-bearing — see [Berufsrecht](#berufsrecht-why-this-is-staff-facing-by-design).
+
+---
+
+## Why the demo is the knowledge layer when the memo argues for intake
+
+The memo's claim is that the *business* is won at the front desk. The *demonstrable* slice in two
+hours is the grounded knowledge core — telephony needs a phone number, a carrier, and a week. I built
+the part that can be honestly proven rather than the part that demos better as a mock.
+
+What the MVP does show is the **intake object itself**: the structured Anfrage, the classification,
+the urgency, the escalation record — the data structure DATEV does not have. That object is the
+wedge; the voice channel in front of it is engineering, not risk.
+
+Provable over impressive.
+
 ---
 
 ## Why intake, not knowledge
@@ -29,6 +47,23 @@ That is an existing budget that cannot be spent, because the person cannot be hi
 €97/user + €97 platform base, 2,000+ lawyers.
 
 **Land on intake. Retain on knowledge. Lock in on workflow.**
+
+---
+
+## Berufsrecht: why this is staff-facing by design
+
+The constraint under the StBerG is on providing *Hilfeleistung in Steuersachen* **to a taxpayer**.
+This product never does that. It is an internal tool: the input label is *"Anliegen des Mandanten"* —
+a firm employee recording what a client said — and the output is a draft reviewed by a Berufsträger
+before it reaches anyone. No output reaches a taxpayer without professional review.
+
+**The refusal path is the enforcement mechanism.** Where the knowledge base does not cover a
+question, no draft is produced at all — the request is escalated with a structured reason. That is
+why refusal is architecture here rather than a disclaimer, and why § 203 StGB confidentiality and the
+StBerG shape the data model instead of the footer.
+
+Client-facing, this product would be a regulatory problem. Staff-facing, it is defensible. The UI
+states this on the page header.
 
 ---
 
@@ -57,7 +92,8 @@ ANTHROPIC_API_KEY=sk-ant-...
 | *"Wie lange ist die Kündigungsfrist in meinem Arbeitsvertrag?"* | **Refuses** and escalates — no answer is generated |
 
 The third one is the point. Most demos answer everything. In a Kammer-regulated profession where a
-wrong answer is a liability event, honest escalation *is* the product.
+wrong answer is a liability event, honest escalation *is* the product — and, per the section above,
+it is also the mechanism that keeps the tool inside the StBerG line.
 
 ---
 

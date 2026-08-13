@@ -25,7 +25,7 @@ function Ladephase({ phasen }: { phasen: string[] }) {
   }, [phasen]);
 
   return (
-    <div className="anim-auf flex items-center gap-3 rounded-xl border border-paper-line bg-paper-card p-4 shadow-sm">
+    <div className="anim-auf flex items-center gap-3 rounded-2xl border border-paper-line bg-paper-card p-4 shadow-premium">
       <span className="lade-punkte flex gap-1" aria-hidden>
         <span></span>
         <span></span>
@@ -66,6 +66,34 @@ const TIER_STIL: Record<Zitat["tier"], { label: string; klasse: string }> = {
   verwaltungsanweisung: { label: "Verwaltungsanweisung", klasse: "bg-warn-soft text-warn border-warn/30" },
   kanzlei: { label: "Kanzleiwissen", klasse: "bg-paper-line/60 text-ink-soft border-ink-faint/30" },
 };
+
+function MarkeIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
+      <path
+        d="M6 3.5h9L19.5 8v12a1 1 0 0 1-1 1h-12.5a1 1 0 0 1-1-1v-15.5a1 1 0 0 1 1-1Z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <path d="M14.5 3.5V8h5" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M8.5 13.5 10.5 15.5 15 11" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function ChevronIcon({ offen, className }: { offen: boolean; className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden
+      className={`${className ?? ""} transition-transform duration-200 ${offen ? "rotate-180" : ""}`}
+    >
+      <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 export default function Seite() {
   const [frage, setFrage] = useState("");
@@ -158,20 +186,31 @@ export default function Seite() {
   }
 
   return (
-    <main className="mx-auto max-w-3xl px-5 py-10 md:py-16">
-      <header className="mb-8">
-        <div className="flex items-baseline gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight">TaxHub</h1>
-          <span className="text-sm text-ink-faint">Anfrage-Assistent für Steuerkanzleien</span>
+    <>
+      <header className="taxhub-hero border-b border-black/40">
+        <div className="mx-auto max-w-3xl px-5 py-9 md:py-12">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-akzent-bright/15 text-akzent-bright ring-1 ring-inset ring-akzent-bright/30">
+              <MarkeIcon className="h-5 w-5" />
+            </span>
+            <h1 className="text-xl font-semibold tracking-tight text-white">TaxHub</h1>
+            <span className="text-sm text-white/50">Anfrage-Assistent für Steuerkanzleien</span>
+            <span className="rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-0.5 text-xs font-medium text-white/70 sm:ml-auto">
+              Interne Anwendung — ausschliesslich für Kanzleimitarbeitende
+            </span>
+          </div>
+          <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-white/55">
+            Kein mandantenseitiger Chatbot: Kanzleimitarbeitende erfassen hier das Anliegen, das ein
+            Mandant geschildert hat. Das Ergebnis ist ein <strong className="font-semibold text-white/85">Entwurf</strong>, den
+            ein Berufsträger prüft, bevor er den Mandanten erreicht. Jede Antwort stammt ausschliesslich
+            aus der hinterlegten Wissensbasis und ist mit der Fundstelle belegt. Ist eine Frage nicht
+            gedeckt, wird sie nicht beantwortet, sondern an den Berufsträger eskaliert.
+          </p>
         </div>
-        <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-ink-soft">
-          Jede Antwort stammt ausschliesslich aus der hinterlegten Wissensbasis und ist mit der
-          Fundstelle belegt. Ist eine Frage nicht gedeckt, wird sie nicht beantwortet, sondern an
-          den Berufsträger eskaliert.
-        </p>
       </header>
 
-      <section aria-label="Anfrage" className="rounded-xl border border-paper-line bg-paper-card p-4 shadow-sm">
+      <main className="mx-auto max-w-3xl px-5 py-10 md:py-14">
+        <section aria-label="Anfrage" className="rounded-2xl border border-paper-line bg-paper-card p-5 shadow-premium">
         <label htmlFor="frage" className="block text-sm font-medium">
           Anliegen des Mandanten
         </label>
@@ -184,13 +223,13 @@ export default function Seite() {
           }}
           rows={4}
           placeholder="Beschreiben Sie die Anfrage so, wie sie am Telefon geschildert wurde …"
-          className="mt-2 w-full resize-y rounded-lg border border-paper-line bg-white p-3 text-[15px] leading-relaxed placeholder:text-ink-faint"
+          className="mt-2 w-full resize-y rounded-lg border border-paper-line bg-white p-3 text-[15px] leading-relaxed placeholder:text-ink-faint transition focus:border-akzent focus:outline-none focus:ring-2 focus:ring-akzent/15"
         />
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <button
             onClick={() => senden(frage)}
             disabled={laedt || frage.trim().length < 5}
-            className="flex min-h-[44px] items-center gap-2 rounded-lg bg-akzent px-5 text-sm font-medium text-white transition disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex min-h-[44px] items-center gap-2 rounded-lg bg-akzent px-5 text-sm font-medium text-white shadow-sm shadow-akzent/25 transition hover:bg-akzent/90 hover:shadow-md hover:shadow-akzent/25 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
           >
             {laedt && <span className="lade-ring" aria-hidden />}
             {laedt ? "Wird bearbeitet …" : "Anfrage prüfen"}
@@ -211,7 +250,7 @@ export default function Seite() {
                   senden(b.text);
                 }}
                 disabled={laedt}
-                className="min-h-[36px] rounded-full border border-paper-line bg-white px-3 text-xs text-ink-soft transition hover:border-akzent hover:text-akzent disabled:opacity-40"
+                className="min-h-[36px] rounded-full border border-paper-line bg-white px-3 text-xs text-ink-soft transition hover:border-akzent hover:bg-akzent-soft hover:text-akzent disabled:opacity-40"
               >
                 {b.label}
               </button>
@@ -224,7 +263,7 @@ export default function Seite() {
         {laedt && !ergebnis && <Ladephase phasen={ASK_PHASEN} />}
 
         {fehler && (
-          <div className="anim-auf rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+          <div className="anim-auf rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
             {fehler}
           </div>
         )}
@@ -232,7 +271,7 @@ export default function Seite() {
         {ergebnis && (
           <div className="anim-auf space-y-4">
             {ergebnis.modus === "extraktiv" && (
-              <div className="rounded-xl border border-warn/30 bg-warn-soft p-4 text-sm text-ink">
+              <div className="rounded-2xl border border-warn/30 bg-warn-soft p-4 text-sm text-ink">
                 <p className="font-medium text-warn">Eingeschränkter Modus — nur Quellensuche</p>
                 <p className="mt-1 text-ink-soft">
                   {ergebnis.hinweis ?? "Es ist kein Modellzugang konfiguriert."} Es wird keine
@@ -244,7 +283,7 @@ export default function Seite() {
             <IntakeKarte ergebnis={ergebnis} />
 
             {ergebnis.status === "beantwortet" ? (
-              <section className="rounded-xl border border-paper-line bg-paper-card p-5 shadow-sm">
+              <section className="rounded-2xl border border-paper-line bg-paper-card p-5 shadow-premium">
                 <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-ink-faint">
                   {ergebnis.modus === "extraktiv" ? "Einschlägige Fundstellen" : "Belegte Antwort"}
                 </h2>
@@ -266,7 +305,7 @@ export default function Seite() {
                         </span>
                         <span className="font-medium">{z.fundstelle}</span>
                         <span className="truncate text-ink-faint">{z.titel}</span>
-                        <span className="ml-auto text-ink-faint">{offen === z.id ? "−" : "+"}</span>
+                        <ChevronIcon offen={offen === z.id} className="ml-auto h-4 w-4 shrink-0 text-ink-faint" />
                       </button>
                       {offen === z.id && (
                         <div className="anim-auf mt-1 rounded-lg border border-paper-line bg-paper p-3">
@@ -318,7 +357,7 @@ export default function Seite() {
                 )}
               </section>
             ) : (
-              <section className="rounded-xl border border-warn/30 bg-warn-soft p-5">
+              <section className="rounded-2xl border border-warn/30 bg-warn-soft p-5">
                 <h2 className="text-sm font-semibold uppercase tracking-wide text-warn">
                   Keine Antwort — Eskalation an den Berufsträger
                 </h2>
@@ -331,13 +370,13 @@ export default function Seite() {
             )}
 
             {entwurfFehler && (
-              <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+              <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
                 {entwurfFehler}
               </div>
             )}
 
             {entwurf && (
-              <section className="anim-auf rounded-xl border border-akzent/30 bg-paper-card p-5 shadow-sm">
+              <section className="anim-auf rounded-2xl border border-akzent/30 bg-paper-card p-5 shadow-premium">
                 <div className="mb-3 flex items-center justify-between gap-3">
                   <h2 className="text-sm font-semibold uppercase tracking-wide text-ink-faint">
                     Entwurf — zur Prüfung durch den Berufsträger
@@ -402,7 +441,13 @@ export default function Seite() {
           </div>
         )}
       </div>
-    </main>
+
+      <footer className="mt-12 border-t border-paper-line pt-5 text-xs text-ink-faint">
+        Wissensbasis: reale Gesetzestexte (dejure.org, gemeinfrei nach § 5 UrhG) und Kanzleiwissen
+        (synthetisch, als solches gekennzeichnet).
+      </footer>
+      </main>
+    </>
   );
 }
 
@@ -415,7 +460,7 @@ function IntakeKarte({ ergebnis }: { ergebnis: AskResponse }) {
         : "bg-akzent-soft text-akzent border-akzent/30";
 
   return (
-    <section className="rounded-xl border border-paper-line bg-paper-card p-5 shadow-sm">
+    <section className="rounded-2xl border border-paper-line bg-paper-card p-5 shadow-premium">
       <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-ink-faint">
         Erfasste Anfrage
       </h2>
@@ -458,7 +503,7 @@ function IntakeKarte({ ergebnis }: { ergebnis: AskResponse }) {
 
 function Diagnostik({ ergebnis }: { ergebnis: AskResponse }) {
   return (
-    <details className="rounded-xl border border-paper-line bg-paper-card p-4 text-sm">
+    <details className="rounded-2xl border border-paper-line bg-paper-card p-4 text-sm">
       <summary className="cursor-pointer font-medium">Nachvollziehbarkeit</summary>
       <div className="mt-3 space-y-1 text-ink-soft">
         <p>Kandidaten aus der lexikalischen Suche: {ergebnis.diagnostik.kandidaten}</p>

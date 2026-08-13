@@ -7,9 +7,8 @@
 }
 
 body {
-  background: #fbfaf8;
-  color: #12161f;
   -webkit-font-smoothing: antialiased;
+  font-feature-settings: "cv11", "ss01";
 }
 
 /* Visible focus for keyboard users — WCAG 2.4.7. */
@@ -17,6 +16,14 @@ body {
   outline: 2px solid #1b4d3e;
   outline-offset: 2px;
   border-radius: 4px;
+}
+
+/* Dark banner at the top of the page — signals "internal professional tool"
+   rather than a marketing page, without touching any of the German copy. */
+.taxhub-hero {
+  background:
+    radial-gradient(900px circle at 12% -20%, rgba(125, 191, 163, 0.16), transparent 60%),
+    linear-gradient(180deg, #0f1712 0%, #0c1310 100%);
 }
 
 @keyframes auf {
